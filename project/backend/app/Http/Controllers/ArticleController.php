@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Article;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class ArticleController extends Controller
 {
@@ -61,32 +60,42 @@ class ArticleController extends Controller
         ]);
     }
 
-    /**
-     * Search articles.
-     */
-    public function search(Request $request)
-    {
-        $query = $request->input('q');
+  /**
+ * Search articles.
+ */
+public function search(Request $request)
+{
+    $query = trim($request->input('q', ''));
 
-        if (!$query) {
-            return response()->json([]);
-        }
-
-        $articles = DB::select(
-            "SELECT * FROM articles WHERE title LIKE '%" . $query . "%'"
-        );
-
-        $results = array_map(function ($article) {
-            return [
-                'id' => $article->id,
-                'title' => $article->title,
-                'content' => substr($article->content, 0, 200),
-                'published_at' => $article->published_at,
-            ];
-        }, $articles);
-
-        return response()->json($results);
+    if ($query === '') {
+        return response()->json([]);
     }
+
+    // Use parameter binding to avoid SQL injection
+    $like = '%' . $query . '%';
+
+    $articles = DB::select(
+        "SELECT * 
+         FROM articles 
+         WHERE title LIKE ? 
+            OR content LIKE ?
+         ORDER BY published_at DESC",
+        [$like, $like]
+    );
+
+    $results = array_map(function ($article) {
+        return [
+            'id'           => $article->id,
+            'title'        => $article->title,
+            'content'      => substr($article->content, 0, 200),
+            'published_at' => $article->published_at,
+        ];
+    }, $articles);
+
+    return response()->json($results);
+}
+
+
 
     /**
      * Store a newly created article.
