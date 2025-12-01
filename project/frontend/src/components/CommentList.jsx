@@ -63,7 +63,9 @@ function CommentList({ articleId }) {
       
       <div style={{ marginBottom: '1rem' }}>
         {comments.length === 0 ? (
-          <p style={{ color: '#7f8c8d', fontStyle: 'italic' }}>Aucun commentaire pour le moment</p>
+          <p style={{ color: '#7f8c8d', fontStyle: 'italic' }}>
+            Aucun commentaire pour le moment
+          </p>
         ) : (
           comments.map(comment => (
             <div 
@@ -76,10 +78,12 @@ function CommentList({ articleId }) {
                 position: 'relative'
               }}
             >
-              <div 
-                dangerouslySetInnerHTML={{ __html: comment.content }}
-                style={{ marginBottom: '0.5rem' }}
-              />
+              {/* ✅ Render as plain text so React escapes it → no XSS */}
+              <div
+                style={{ marginBottom: '0.5rem', whiteSpace: 'pre-wrap' }}
+              >
+                {comment.content}
+              </div>
               
               <div style={{ fontSize: '0.85em', color: '#7f8c8d' }}>
                 — {comment.user?.name || 'Utilisateur'}
@@ -122,4 +126,3 @@ function CommentList({ articleId }) {
 }
 
 export default CommentList;
-

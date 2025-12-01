@@ -9,9 +9,7 @@ return [
     |
     | Here you may configure your settings for cross-origin resource sharing
     | or "CORS". This determines what cross-origin operations may execute
-    | in web browsers. You are free to adjust these settings as needed.
-    |
-    | To learn more: https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS
+    | in web browsers.
     |
     */
 
@@ -19,7 +17,10 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => ['*'],
+    // 🔐 Restrict CORS to trusted frontends instead of "*"
+    'allowed_origins' => [
+        env('FRONTEND_URL', 'http://localhost:3000')
+    ],
 
     'allowed_origins_patterns' => [],
 
@@ -29,6 +30,7 @@ return [
 
     'max_age' => 0,
 
+    // Keep this false unless you explicitly use cookies/auth via browser
     'supports_credentials' => false,
 
 ];
