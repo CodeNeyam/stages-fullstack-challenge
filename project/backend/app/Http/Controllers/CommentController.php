@@ -41,22 +41,30 @@ class CommentController extends Controller
     /**
      * Remove the specified comment.
      */
-    public function destroy($id)
-    {
-        $comment = Comment::findOrFail($id);
-        $articleId = $comment->article_id;
+   public function destroy($id)
+{
+    // Find the comment or fail with 404 (RESTful behaviour)
+    $comment = Comment::findOrFail($id);
+    $articleId = $comment->article_id;
 
-        $comment->delete();
+    // Delete the comment
+    $comment->delete();
 
-        $remainingComments = Comment::where('article_id', $articleId)->get();
-        $firstComment = $remainingComments[0];
+    // Reload remaining comments for that article (newest first, with user)
+    $remainingComments = Comment::where('article_id', $articleId)
+        ->with('user')
+        ->orderBy('created_at', 'desc')
+        ->get();
 
-        return response()->json([
-            'message' => 'Comment deleted successfully',
-            'remaining_count' => $remainingComments->count(),
-            'first_remaining' => $firstComment,
-        ]);
-    }
+    // Safely get the first remaining comment (or null if none)
+    $firstComment = $remainingComments->first();
+
+    return response()->json([
+        'message' => 'Comment deleted successfully',
+        'remaining_count' => $remainingComments->count(),
+        'first_remaining' => $firstComment, // null if no comments left
+    ]);
+}
 
     /**
      * Update a comment.
