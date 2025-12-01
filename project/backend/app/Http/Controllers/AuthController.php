@@ -18,13 +18,11 @@ class AuthController extends Controller
             'password' => 'required',
         ]);
 
+        // Try to find user by email
         $user = User::where('email', $credentials['email'])->first();
 
-        if (!$user) {
-            return response()->json(['message' => 'Invalid credentials'], 401);
-        }
-
-        if ($user->password !== $credentials['password']) {
+        // If user not found or password doesn't match the hash → invalid
+        if (!$user || !Hash::check($credentials['password'], $user->password)) {
             return response()->json(['message' => 'Invalid credentials'], 401);
         }
 
@@ -52,7 +50,8 @@ class AuthController extends Controller
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
-            'password' => $validated['password'],
+            // Hash the password before storing it
+            'password' => Hash::make($validated['password']),
         ]);
 
         return response()->json([
@@ -89,4 +88,3 @@ class AuthController extends Controller
         ]);
     }
 }
-
