@@ -11,28 +11,33 @@ class ArticleController extends Controller
     /**
      * Display a listing of articles.
      */
-    public function index(Request $request)
-    {
-        $articles = Article::all();
+   public function index(Request $request)
+{
+    // Eager load author + get comments count in one go
+    $articles = Article::with('author')
+        ->withCount('comments')
+        ->get();
 
-        $articles = $articles->map(function ($article) use ($request) {
-            if ($request->has('performance_test')) {
-                usleep(30000); // 30ms par article pour simuler le coût du N+1
-            }
+    $articles = $articles->map(function ($article) use ($request) {
+        if ($request->has('performance_test')) {
+            usleep(30000); // keep the artificial delay for test mode
+        }
 
-            return [
-                'id' => $article->id,
-                'title' => $article->title,
-                'content' => substr($article->content, 0, 200) . '...',
-                'author' => $article->author->name,
-                'comments_count' => $article->comments->count(),
-                'published_at' => $article->published_at,
-                'created_at' => $article->created_at,
-            ];
-        });
+        return [
+            'id' => $article->id,
+            'title' => $article->title,
+            'content' => substr($article->content, 0, 200) . '...',
+            'author' => $article->author->name,
+            // use the eager-loaded comments_count instead of triggering a query
+            'comments_count' => $article->comments_count,
+            'published_at' => $article->published_at,
+            'created_at' => $article->created_at,
+        ];
+    });
 
-        return response()->json($articles);
-    }
+    return response()->json($articles);
+}
+
 
     /**
      * Display the specified article.
