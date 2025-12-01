@@ -4,20 +4,28 @@ import CommentList from './CommentList';
 function ArticleCard({ article, onDelete }) {
   const [showComments, setShowComments] = useState(false);
 
-  const formatDate = (dateString) => {
-    if (!dateString) return 'N/A';
-    
-    const date = new Date(dateString);
-    
-    return date.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      timeZone: 'America/Los_Angeles'
-    });
-  };
+  // frontend/src/components/ArticleCard.jsx
+
+const formatDate = (dateString) => {
+  if (!dateString) return 'N/A';
+
+  const date = new Date(dateString);
+
+  // Format in French, Europe/Paris timezone
+  const formatted = date.toLocaleString('fr-FR', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'Europe/Paris',
+    timeZoneName: 'short', // CET / CEST
+  });
+
+  // Optional: remove the comma some browsers add: "25/12/2024, 15:45 CET"
+  return formatted.replace(',', '');
+};
+
 
   return (
     <div className="card">
